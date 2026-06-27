@@ -227,10 +227,10 @@ static void gl_putc(int c)
 {
   char ch = (char)(unsigned char)c;
 
-  write(1, &ch, 1);
+  if(write(1, &ch, 1) < 0) { /* ignore */ }
   if (ch == '\n') {
     ch = '\r';
-    write(1, &ch, 1); /* RAW mode needs '\r', does not hurt */
+    if(write(1, &ch, 1) < 0) { /* ignore */ } /* RAW mode needs '\r', does not hurt */
   }
 }
 
@@ -240,7 +240,7 @@ static void gl_puts(const char *const buf)
 {
   if (buf) {
     int len = strlen(buf);
-    write(1, buf, len);
+    if(write(1, buf, len) < 0) { /* ignore */ }
   }
 }
 
@@ -249,7 +249,7 @@ static void gl_error(const char *const buf)
   int len = strlen(buf);
 
   gl_cleanup();
-  write(2, buf, len);
+  if(write(2, buf, len) < 0) { /* ignore */ }
   exit(1);
 }
 

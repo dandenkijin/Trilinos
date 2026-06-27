@@ -1,0 +1,60 @@
+# Maintainer: Denkijin <denkijin@proton.me>
+pkgname=python-pytrilinos
+pkgver=17.1.1
+_pkgver=${pkgver//./-}
+pkgrel=1
+pkgdesc="PyTrilinos2 Python bindings for Trilinos"
+arch=('x86_64')
+url="http://trilinos.org"
+license=('LGPL3')
+depends=('trilinos' 'python' 'pybind11_rc' 'binder' 'libtorch')
+makedepends=('cmake' 'git' 'python' 'pybind11_rc' 'binder' 'libtorch')
+source=("https://github.com/trilinos/Trilinos/archive/refs/tags/trilinos-release-$_pkgver.tar.gz")
+sha512sums=('e3d940b326d29979dd590fa270a316d4a5c5dd2363e3a0e310f02a18a551f75f8e3c92d8cc94e8253cd838827be91a79f19925a04a0c2086e9f5d59b56174b5f')
+
+build() {
+  cmake -S Trilinos-trilinos-release-"$_pkgver" \
+        -B build \
+        -D CMAKE_INSTALL_PREFIX:PATH=/usr \
+        -D BUILD_SHARED_LIBS:BOOL=ON \
+        -D Trilinos_ENABLE_TESTS:BOOL=OFF \
+        -D Trilinos_ENABLE_TrilinosFrameworkTests:BOOL=OFF \
+        -D Trilinos_ENABLE_TrilinosATDMConfigTests:BOOL=OFF \
+        \
+        "# --- Only build PyTrilinos2 ---" \
+        -D Trilinos_ENABLE_PyTrilinos2:BOOL=ON \
+        -D Trilinos_ENABLE_ALL_OPTIONAL_PACKAGES:BOOL=OFF \
+        -D Trilinos_ENABLE_ALL_FORWARD_DEP_PACKAGES:BOOL=ON \
+        \
+        "# --- TPL ---" \
+        -D TPL_ENABLE_MPI:BOOL=ON \
+        -D TPL_ENABLE_HDF5:BOOL=ON \
+        -D HDF5_LIBRARY_NAMES:STRING='hdf5;hdf5_hl;hdf5_tools' \
+        -D TPL_ENABLE_UMFPACK:BOOL=ON \
+        -D UMFPACK_INCLUDE_DIRS:PATH=/usr/include/suitesparse \
+        -D TPL_UMFPACK_INCLUDE_DIRS:PATH=/usr/include/suitesparse \
+        \
+        "# --- Compiler flags ---" \
+        -D CMAKE_C_FLAGS="$CFLAGS -Wno-incompatible-pointer-types" \
+        -D CMAKE_Fortran_FLAGS="$FCFLAGS -fallow-argument-mismatch"
+  make -C build
+}
+
+check() {
+  : # no separate tests for pytrilinos
+}
+
+package() {
+  local _sitepkg
+  _sitepkg="$(python -c 'import site; print(site.getsitepackages()[0])')"
+
+  # Install Python files
+  install -d -m755 "${pkgdir}${_sitepkg}/PyTrilinos2"
+  cp -r "${srcdir}/Trilinos-trilinos-release-${_pkgver}/packages/PyTrilinos2/python/"* "${pkgdir}${_sitepkg}/PyTrilinos2/"
+
+  # Install the compiled .so module
+  install -Dm755 "${srcdir}/build/packages/PyTrilinos2/src/PyTrilinos2.so" "${pkgdir}${_sitepkg}/PyTrilinos2/PyTrilinos2.so"
+
+  install -d -m755 "${pkgdir}/usr/share/licenses/${pkgname}"
+  install -m644 Trilinos-trilinos-release-"$_pkgver"/LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

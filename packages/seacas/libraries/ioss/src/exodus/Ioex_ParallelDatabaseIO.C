@@ -544,7 +544,7 @@ namespace Ioex {
 
 #if !defined(__IOSS_WINDOWS__)
     if (!path.empty()) {
-      (void)chdir(current_cwd);
+      if (chdir(current_cwd) != 0) { /* ignore */ }
     }
     std::free(current_cwd);
 #endif
@@ -620,7 +620,7 @@ namespace Ioex {
     std::string path  = file.pathname();
     filename          = file.tailname();
     char *current_cwd = getcwd(nullptr, 0);
-    (void)chdir(path.c_str());
+    if (chdir(path.c_str()) != 0) { /* ignore */ }
 #endif
 
     double t_begin = (timeFileOpenCloseFlush ? Ioss::Utils::timer() : 0);
@@ -673,7 +673,7 @@ namespace Ioex {
     }
 
 #if !defined(__IOSS_WINDOWS__)
-    (void)chdir(current_cwd);
+    if (chdir(current_cwd) != 0) { /* ignore */ }
     std::free(current_cwd);
 #endif
 

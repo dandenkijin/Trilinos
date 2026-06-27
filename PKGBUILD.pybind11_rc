@@ -1,0 +1,62 @@
+# Maintainer: Martin Diehl <aur@martin-diehl.net>
+# Contributor: Giacomo Stahl <giacomo.stahl@protonmail.org>
+pkgname=pybind11_rc
+_pkgname=dandenkijin-pybind11
+pkgver=3.1.1
+pkgrel=1
+pkgdesc='Fork of pybind11 for the rosetta commons projects (used by binder/PyTrilinos2)'
+arch=('any')
+url='https://github.com/dandenkijin/pybind11'
+license=('BSD-3-Clause')
+depends=(
+    'python')
+optdepends=(
+    'python-setuptools: for setup_helpers')
+makedepends=(
+    'boost'
+    'cmake'
+    'eigen'
+    'ninja'
+    'python-build'
+    'python-installer'
+    'python-pytest'
+    'python-scikit-build-core'
+    'python-setuptools'
+    'python-wheel')
+checkdepends=(
+    'python-numpy' 'python-setuptools')
+source=("${_pkgname}::git+${url}.git#tag=v${pkgver}")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "${_pkgname}"
+}
+
+build() {
+  cd "${_pkgname}"
+  cmake -G 'Unix Makefiles' \
+        -B build \
+        -DCMAKE_INSTALL_PREFIX:PATH='/usr' \
+        -DPYBIND11_TEST=OFF \
+        -Wno-dev
+  cmake --build build --parallel "$(nproc)"
+}
+
+check() {
+  cd "${_pkgname}"
+  cmake -G 'Unix Makefiles' \
+        -B build-test \
+        -DCMAKE_INSTALL_PREFIX:PATH='/usr' \
+        -DPYBIND11_TEST=ON \
+        -DDOWNLOAD_CATCH=ON \
+        -Wno-dev
+  cmake --build build-test --parallel "$(nproc)"
+  cd build-test && ctest --output-on-failure
+}
+
+package() {
+  DESTDIR="${pkgdir}" cmake --install "${_pkgname}/build"
+
+  install -d -m755 "${pkgdir}/usr/share/licenses/${pkgname}"
+  install -m644 "${_pkgname}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

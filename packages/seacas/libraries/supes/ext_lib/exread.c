@@ -55,7 +55,7 @@ C     IOSTAT    INTEGER         I/O Status ( -1 = EOF, 0 = normal )
   if (debug == 1 || isatty(0) == 0 || isatty(1) == 0) {
     int icnt;
 
-    (void)write(1, prompt, PromptLength);
+    if(write(1, prompt, PromptLength) < 0) { /* ignore */ }
     icnt = my_getline(input, InputLength);
 
     /* Next evaluate the error status. */
@@ -113,7 +113,7 @@ static int my_getline(char *s, int len)
   for (; dlen > 0; dlen--) {
     if (read(0, &c, 1) != 1) {
       if (dlen == len) {
-        (void)write(1, &nl, 1); /* We've encountered the End of File */
+        if(write(1, &nl, 1) < 0) { /* ignore */ } /* We've encountered the End of File */
         return (-1);
       }
       else

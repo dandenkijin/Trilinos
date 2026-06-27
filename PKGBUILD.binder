@@ -1,0 +1,44 @@
+# Maintainer: Martin Diehl <aur@martin-diehl.net>
+# Contributor: Giacomo Stahl <giacomo.stahl@protonmail.org>
+pkgname=binder
+_pkgname=RosettaCommons-binder
+pkgver=1.4.0
+pkgrel=1
+pkgdesc="Automatic Python bindings generator for C++11 using Pybind11/C++"
+arch=('x86_64')
+url="https://github.com/RosettaCommons/binder"
+license=('BSD-3-Clause')
+depends=('clang' 'llvm' 'llvm-libs')
+makedepends=('cmake' 'git' 'python' 'python-pybind11')
+provides=('binder-executable')
+conflicts=('binder')
+
+source=("${_pkgname}::git+${url}.git#tag=v${pkgver}")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "${_pkgname}"
+  # Bump CMAKE_MINIMUM_REQUIRED lower bound so CMake >= 4.3 accepts it
+  sed -i 's/CMAKE_MINIMUM_REQUIRED(VERSION 3\.5\.\.\.4\.0)/CMAKE_MINIMUM_REQUIRED(VERSION 3.21)/' CMakeLists.txt
+  # Clang >= 20 removed CXXMethodDecl::isPure(), renamed to isPureVirtual()
+  sed -i 's/m->isPure()/m->isPureVirtual()/g' source/class.cpp
+  sed -i 's/->isPure()/->isPureVirtual()/g' source/class.cpp
+}
+
+build() {
+  cd "${_pkgname}"
+  cmake -S . \
+        -B build \
+        -D CMAKE_INSTALL_PREFIX:PATH=/usr \
+        -D CMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON \
+        -D BINDER_ENABLE_TEST=OFF
+  cmake --build build --parallel "$(nproc)"
+}
+
+check() {
+  : # tests disabled as they require multiple Python versions
+}
+
+package() {
+  DESTDIR="${pkgdir}" cmake --install "${_pkgname}/build"
+}

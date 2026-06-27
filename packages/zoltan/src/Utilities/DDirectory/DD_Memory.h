@@ -21,7 +21,7 @@
 extern "C" {
 #endif
 
-extern int *DD_Memory_Alloc_Nodelist(Zoltan_DD_Directory *, DD_NodeIdx , float);
+extern int DD_Memory_Alloc_Nodelist(Zoltan_DD_Directory *, DD_NodeIdx , float);
 extern DD_NodeIdx DD_Memory_Alloc_Node(Zoltan_DD_Directory *);
 extern void DD_Memory_Free_Node(Zoltan_DD_Directory*, DD_NodeIdx);
 

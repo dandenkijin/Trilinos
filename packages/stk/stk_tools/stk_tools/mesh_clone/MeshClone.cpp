@@ -304,7 +304,7 @@ stk::mesh::PartVector get_corresponding_part_vector(stk::mesh::MetaData &newMeta
 
 void remove_shared_part(stk::mesh::PartVector &oldParts, stk::mesh::Part &oldSharedPart)
 {
-  std::remove(oldParts.begin(), oldParts.end(), &oldSharedPart);
+  oldParts.erase(std::remove(oldParts.begin(), oldParts.end(), &oldSharedPart), oldParts.end());
 }
 
 stk::mesh::PartVector get_new_parts(const stk::mesh::Bucket *bucket, stk::mesh::BulkData &outputBulk)
@@ -313,10 +313,10 @@ stk::mesh::PartVector get_new_parts(const stk::mesh::Bucket *bucket, stk::mesh::
   stk::mesh::PartVector newParts = get_corresponding_part_vector(outputBulk.mesh_meta_data(), oldParts);
   if(is_comm_self(outputBulk) && bucket->shared())
     remove_shared_part(newParts, outputBulk.mesh_meta_data().globally_shared_part());
-  std::remove(newParts.begin(), newParts.end(), &outputBulk.mesh_meta_data().universal_part());
-  std::remove(newParts.begin(), newParts.end(), &outputBulk.mesh_meta_data().globally_shared_part());
-  std::remove(newParts.begin(), newParts.end(), &outputBulk.mesh_meta_data().locally_owned_part());
-  std::remove(newParts.begin(), newParts.end(), &outputBulk.mesh_meta_data().aura_part());
+  newParts.erase(std::remove(newParts.begin(), newParts.end(), &outputBulk.mesh_meta_data().universal_part()), newParts.end());
+  newParts.erase(std::remove(newParts.begin(), newParts.end(), &outputBulk.mesh_meta_data().globally_shared_part()), newParts.end());
+  newParts.erase(std::remove(newParts.begin(), newParts.end(), &outputBulk.mesh_meta_data().locally_owned_part()), newParts.end());
+  newParts.erase(std::remove(newParts.begin(), newParts.end(), &outputBulk.mesh_meta_data().aura_part()), newParts.end());
   return newParts;
 }
 

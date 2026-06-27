@@ -800,7 +800,7 @@ void Zfw_Copy(int *addr_lb1, int *addr_lb2, int *nbytes)
 
    ADDR_TO_LB(addr_lb1, in);
 
-   out = Zoltan_Copy(in);
+   out = Zoltan_Copy((struct Zoltan_Struct const *)in);
    out->Fortran = 1;
 
    LB_TO_ADDR(out, addr_lb2, *nbytes);
@@ -812,7 +812,7 @@ int Zfw_Copy_To(int *addr_lb1, int *addr_lb2, int *nbytes)
    volatile struct Zoltan_Struct *to, *from;
    ADDR_TO_LB(addr_lb1, to);
    ADDR_TO_LB(addr_lb2, from);
-   return Zoltan_Copy_To(to, from);
+   return Zoltan_Copy_To((struct Zoltan_Struct *)to, (struct Zoltan_Struct const *)from);
 }
 
 /*****************************************************************************/
@@ -820,7 +820,7 @@ void Zfw_Destroy(int *addr_lb, int *nbytes)
 {
    volatile struct Zoltan_Struct *lb;
    ADDR_TO_LB(addr_lb, lb);
-   Zoltan_Destroy(&lb);
+   Zoltan_Destroy((struct Zoltan_Struct **)&lb);
 }
 
 /*****************************************************************************/
@@ -844,231 +844,231 @@ int Zfw_Set_Fn(int *addr_lb, int *nbytes, ZOLTAN_FN_TYPE *type, void (*fn)(),
    switch(*type) {
    case ZOLTAN_PART_MULTI_FN_TYPE:
       lb->Get_Part_Multi_Fort = (ZOLTAN_PART_MULTI_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Part_Multi_Fort_Wrapper, data);
       break;
    case ZOLTAN_PART_FN_TYPE:
       lb->Get_Part_Fort = (ZOLTAN_PART_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Part_Fort_Wrapper, data);
       break;
    case ZOLTAN_NUM_EDGES_MULTI_FN_TYPE:
       lb->Get_Num_Edges_Multi_Fort = (ZOLTAN_NUM_EDGES_MULTI_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Num_Edges_Multi_Fort_Wrapper, data);
       break;
    case ZOLTAN_EDGE_LIST_MULTI_FN_TYPE:
       lb->Get_Edge_List_Multi_Fort = (ZOLTAN_EDGE_LIST_MULTI_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Edge_List_Multi_Fort_Wrapper, data);
       break;
    case ZOLTAN_NUM_EDGES_FN_TYPE:
       lb->Get_Num_Edges_Fort = (ZOLTAN_NUM_EDGES_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Num_Edges_Fort_Wrapper, data);
       break;
    case ZOLTAN_EDGE_LIST_FN_TYPE:
       lb->Get_Edge_List_Fort = (ZOLTAN_EDGE_LIST_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Edge_List_Fort_Wrapper, data);
       break;
    case ZOLTAN_NUM_GEOM_FN_TYPE:
       lb->Get_Num_Geom_Fort = (ZOLTAN_NUM_GEOM_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Num_Geom_Fort_Wrapper, data);
       break;
    case ZOLTAN_GEOM_MULTI_FN_TYPE:
       lb->Get_Geom_Multi_Fort = (ZOLTAN_GEOM_MULTI_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Geom_Multi_Fort_Wrapper, data);
       break;
    case ZOLTAN_GEOM_FN_TYPE:
       lb->Get_Geom_Fort = (ZOLTAN_GEOM_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Geom_Fort_Wrapper, data);
       break;
    case ZOLTAN_NUM_OBJ_FN_TYPE:
       lb->Get_Num_Obj_Fort = (ZOLTAN_NUM_OBJ_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Num_Obj_Fort_Wrapper, data);
       break;
    case ZOLTAN_OBJ_LIST_FN_TYPE:
       lb->Get_Obj_List_Fort = (ZOLTAN_OBJ_LIST_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Obj_List_Fort_Wrapper, data);
       break;
    case ZOLTAN_FIRST_OBJ_FN_TYPE:
       lb->Get_First_Obj_Fort = (ZOLTAN_FIRST_OBJ_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_First_Obj_Fort_Wrapper, data);
       break;
    case ZOLTAN_NEXT_OBJ_FN_TYPE:
       lb->Get_Next_Obj_Fort = (ZOLTAN_NEXT_OBJ_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Next_Obj_Fort_Wrapper, data);
       break;
    case ZOLTAN_NUM_BORDER_OBJ_FN_TYPE:
       lb->Get_Num_Border_Obj_Fort = (ZOLTAN_NUM_BORDER_OBJ_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Num_Border_Obj_Fort_Wrapper, data);
       break;
    case ZOLTAN_BORDER_OBJ_LIST_FN_TYPE:
       lb->Get_Border_Obj_List_Fort = (ZOLTAN_BORDER_OBJ_LIST_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Border_Obj_List_Fort_Wrapper, data);
       break;
    case ZOLTAN_FIRST_BORDER_OBJ_FN_TYPE:
       lb->Get_First_Border_Obj_Fort = (ZOLTAN_FIRST_BORDER_OBJ_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_First_Border_Obj_Fort_Wrapper, data);
       break;
    case ZOLTAN_NEXT_BORDER_OBJ_FN_TYPE:
       lb->Get_Next_Border_Obj_Fort = (ZOLTAN_NEXT_BORDER_OBJ_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Next_Border_Obj_Fort_Wrapper, data);
       break;
    case ZOLTAN_PRE_MIGRATE_PP_FN_TYPE:
       lb->Migrate.Pre_Migrate_PP_Fort = (ZOLTAN_PRE_MIGRATE_PP_FORT_FN *)fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Pre_Migrate_PP_Fort_Wrapper, data);
       break;
    case ZOLTAN_MID_MIGRATE_PP_FN_TYPE:
       lb->Migrate.Mid_Migrate_PP_Fort = (ZOLTAN_MID_MIGRATE_PP_FORT_FN *)fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Mid_Migrate_PP_Fort_Wrapper, data);
       break;
    case ZOLTAN_POST_MIGRATE_PP_FN_TYPE:
       lb->Migrate.Post_Migrate_PP_Fort =(ZOLTAN_POST_MIGRATE_PP_FORT_FN*)fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Post_Migrate_PP_Fort_Wrapper, data);
       break;
    case ZOLTAN_PRE_MIGRATE_FN_TYPE:
       lb->Migrate.Pre_Migrate_Fort = (ZOLTAN_PRE_MIGRATE_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Pre_Migrate_Fort_Wrapper, data);
       break;
    case ZOLTAN_MID_MIGRATE_FN_TYPE:
       lb->Migrate.Mid_Migrate_Fort = (ZOLTAN_MID_MIGRATE_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Mid_Migrate_Fort_Wrapper, data);
       break;
    case ZOLTAN_POST_MIGRATE_FN_TYPE:
       lb->Migrate.Post_Migrate_Fort = (ZOLTAN_POST_MIGRATE_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Post_Migrate_Fort_Wrapper, data);
       break;
    case ZOLTAN_OBJ_SIZE_FN_TYPE:
       lb->Get_Obj_Size_Fort = (ZOLTAN_OBJ_SIZE_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Obj_Size_Fort_Wrapper, data);
       break;
    case ZOLTAN_PACK_OBJ_FN_TYPE:
       lb->Pack_Obj_Fort = (ZOLTAN_PACK_OBJ_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Pack_Obj_Fort_Wrapper, data);
       break;
    case ZOLTAN_UNPACK_OBJ_FN_TYPE:
       lb->Unpack_Obj_Fort = (ZOLTAN_UNPACK_OBJ_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Unpack_Obj_Fort_Wrapper, data);
       break;
    case ZOLTAN_OBJ_SIZE_MULTI_FN_TYPE:
       lb->Get_Obj_Size_Multi_Fort = (ZOLTAN_OBJ_SIZE_MULTI_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Obj_Size_Multi_Fort_Wrapper, data);
       break;
    case ZOLTAN_PACK_OBJ_MULTI_FN_TYPE:
       lb->Pack_Obj_Multi_Fort = (ZOLTAN_PACK_OBJ_MULTI_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Pack_Obj_Multi_Fort_Wrapper, data);
       break;
    case ZOLTAN_UNPACK_OBJ_MULTI_FN_TYPE:
       lb->Unpack_Obj_Multi_Fort = (ZOLTAN_UNPACK_OBJ_MULTI_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Unpack_Obj_Multi_Fort_Wrapper, data);
       break;
    case ZOLTAN_NUM_COARSE_OBJ_FN_TYPE:
       lb->Get_Num_Coarse_Obj_Fort = (ZOLTAN_NUM_COARSE_OBJ_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Num_Coarse_Obj_Fort_Wrapper, data);
       break;
    case ZOLTAN_COARSE_OBJ_LIST_FN_TYPE:
       lb->Get_Coarse_Obj_List_Fort = (ZOLTAN_COARSE_OBJ_LIST_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Coarse_Obj_List_Fort_Wrapper, data);
       break;
    case ZOLTAN_FIRST_COARSE_OBJ_FN_TYPE:
       lb->Get_First_Coarse_Obj_Fort = (ZOLTAN_FIRST_COARSE_OBJ_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_First_Coarse_Obj_Fort_Wrapper, data);
       break;
    case ZOLTAN_NEXT_COARSE_OBJ_FN_TYPE:
       lb->Get_Next_Coarse_Obj_Fort = (ZOLTAN_NEXT_COARSE_OBJ_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Next_Coarse_Obj_Fort_Wrapper, data);
       break;
    case ZOLTAN_NUM_CHILD_FN_TYPE:
       lb->Get_Num_Child_Fort = (ZOLTAN_NUM_CHILD_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Num_Child_Fort_Wrapper, data);
       break;
    case ZOLTAN_CHILD_LIST_FN_TYPE:
       lb->Get_Child_List_Fort = (ZOLTAN_CHILD_LIST_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Child_List_Fort_Wrapper, data);
       break;
    case ZOLTAN_CHILD_WEIGHT_FN_TYPE:
       lb->Get_Child_Weight_Fort = (ZOLTAN_CHILD_WEIGHT_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Child_Weight_Fort_Wrapper, data);
       break;
    case ZOLTAN_HG_SIZE_CS_FN_TYPE:
       lb->Get_HG_Size_CS_Fort = (ZOLTAN_HG_SIZE_CS_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_HG_Size_CS_Fort_Wrapper, data);
       break;
    case ZOLTAN_HG_SIZE_EDGE_WTS_FN_TYPE:
       lb->Get_HG_Size_Edge_Wts_Fort = (ZOLTAN_HG_SIZE_EDGE_WTS_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_HG_Size_Edge_Wts_Fort_Wrapper, data);
       break;
    case ZOLTAN_HG_CS_FN_TYPE:
       lb->Get_HG_CS_Fort = (ZOLTAN_HG_CS_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_HG_CS_Fort_Wrapper, data);
       break;
    case ZOLTAN_HG_EDGE_WTS_FN_TYPE:
       lb->Get_HG_Edge_Wts_Fort = (ZOLTAN_HG_EDGE_WTS_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_HG_Edge_Wts_Fort_Wrapper, data);
       break;
    case ZOLTAN_NUM_FIXED_OBJ_FN_TYPE:
       lb->Get_Num_Fixed_Obj_Fort = (ZOLTAN_NUM_FIXED_OBJ_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type,
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type,
                (void (*)())Zoltan_Num_Fixed_Obj_Fort_Wrapper, data);
       break;
    case ZOLTAN_FIXED_OBJ_LIST_FN_TYPE:
       lb->Get_Fixed_Obj_List_Fort = (ZOLTAN_FIXED_OBJ_LIST_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type,
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type,
                (void (*)())Zoltan_Fixed_Obj_List_Fort_Wrapper, data);
       break;
    case ZOLTAN_HIER_NUM_LEVELS_FN_TYPE:
       lb->Get_Hier_Num_Levels_Fort = (ZOLTAN_HIER_NUM_LEVELS_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Hier_Num_Levels_Fort_Wrapper, data);
       break;
    case ZOLTAN_HIER_PART_FN_TYPE:
       lb->Get_Hier_Part_Fort = (ZOLTAN_HIER_PART_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Hier_Part_Fort_Wrapper, data);
       break;
    case ZOLTAN_HIER_METHOD_FN_TYPE:
       lb->Get_Hier_Method_Fort = (ZOLTAN_HIER_METHOD_FORT_FN *) fn;
-      return Zoltan_Set_Fn(lb, *type, 
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, 
                (void (*)())Zoltan_Hier_Method_Fort_Wrapper, data);
       break;
    default:
-      return Zoltan_Set_Fn(lb, *type, (void (*)())NULL, data);
+      return Zoltan_Set_Fn((struct Zoltan_Struct *)lb, *type, (void (*)())NULL, data);
       break;
    }
 }
@@ -1269,7 +1269,7 @@ int Zfw_Set_Param(int *addr_lb, int *nbytes, int *int_param_name,
    param_name[*param_name_len] = '\0';
    for (i=0; i<(*new_value_len); i++) new_value[i] = (char)int_new_value[i];
    new_value[*new_value_len] = '\0';
-   result = Zoltan_Set_Param(lb, param_name, new_value);
+   result = Zoltan_Set_Param((struct Zoltan_Struct *)lb, param_name, new_value);
    ZOLTAN_FREE(&param_name);
    ZOLTAN_FREE(&new_value);
    return result;
@@ -1290,7 +1290,7 @@ int Zfw_Set_Param_Vec(int *addr_lb, int *nbytes, int *int_param_name,
    param_name[*param_name_len] = '\0';
    for (i=0; i<(*new_value_len); i++) new_value[i] = (char)int_new_value[i];
    new_value[*new_value_len] = '\0';
-   result = Zoltan_Set_Param_Vec(lb, param_name, new_value, index);
+   result = Zoltan_Set_Param_Vec((struct Zoltan_Struct *)lb, param_name, new_value, index);
    ZOLTAN_FREE(&param_name);
    ZOLTAN_FREE(&new_value);
    return result;
@@ -1578,7 +1578,7 @@ int Zfw_Migrate(int *addr_lb, int *nbytes,
    ADDR_TO_LB(addr_lb, lb);
 
    Zoltan_Current = lb;
-   return Zoltan_Migrate(lb,
+   return Zoltan_Migrate((struct Zoltan_Struct *)lb,
                          *num_import,import_global_ids,import_local_ids,
                          import_procs,import_to_part,
                          *num_export,export_global_ids,
@@ -1616,7 +1616,7 @@ int Zfw_Order(
    ADDR_TO_LB(addr_lb, lb);
 
    Zoltan_Current = lb;
-   ierr = Zoltan_Order(lb,*num_gid_entries,*num_obj,
+   ierr = Zoltan_Order((struct Zoltan_Struct *)lb,*num_gid_entries,*num_obj,
                        gids, perm);
    return ierr;
 }
@@ -1634,7 +1634,7 @@ int Zfw_Color(
    ADDR_TO_LB(addr_lb, lb);
 
    Zoltan_Current = lb;
-   ierr = Zoltan_Color(lb,*num_gid_entries,*num_obj,
+   ierr = Zoltan_Color((struct Zoltan_Struct *)lb,*num_gid_entries,*num_obj,
                        gids, color_exp);
    return ierr;
 }
